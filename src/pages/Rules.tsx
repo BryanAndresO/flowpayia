@@ -98,6 +98,8 @@ const Rules = () => {
     setLoading(false);
   }
 
+  const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '');
+
   useEffect(() => { fetchRules(); }, []);
 
   function getSessionToken(): string {
@@ -114,7 +116,7 @@ const Rules = () => {
     setRunResult(null);
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/scheduler`,
+        `${SUPABASE_URL}/functions/v1/scheduler`,
         {
           method: 'POST',
           headers: {

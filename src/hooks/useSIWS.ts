@@ -1,8 +1,9 @@
 import { useState, useCallback } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 
-const SIWS_VERIFY_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/siws-verify`;
-const SIWS_NONCE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/siws-nonce`;
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '');
+const SIWS_VERIFY_URL = `${SUPABASE_URL}/functions/v1/siws-verify`;
+const SIWS_NONCE_URL = `${SUPABASE_URL}/functions/v1/siws-nonce`;
 
 export interface SIWSSession {
   userId: string;
@@ -69,8 +70,8 @@ export function useSIWS() {
       });
 
       if (!verifyRes.ok) {
-        const { error: errMsg } = await verifyRes.json();
-        throw new Error(errMsg ?? 'Verificación fallida.');
+        const errBody = await verifyRes.json().catch(() => ({}));
+        throw new Error(errBody.error ?? `Verificación fallida (${verifyRes.status})`);
       }
 
       const session: SIWSSession = await verifyRes.json();
