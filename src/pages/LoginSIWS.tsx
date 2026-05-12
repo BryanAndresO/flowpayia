@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 export default function LoginSIWS() {
   const navigate = useNavigate();
   const { user, loginWithSIWS } = useAuth();
-  const { signIn, loading, error, connected } = useSIWS();
+  const { signIn, loading, error, connected, clearError } = useSIWS();
 
   useEffect(() => {
     if (user) {
@@ -16,10 +16,20 @@ export default function LoginSIWS() {
     }
   }, [user, navigate]);
 
+  useEffect(() => {
+    if (!connected) {
+      clearError();
+    }
+  }, [connected, clearError]);
+
   async function handleSignIn() {
-    const session = await signIn();
-    if (session) {
-      await loginWithSIWS(session.userId, session.token);
+    try {
+      const session = await signIn();
+      if (session) {
+        await loginWithSIWS(session.userId, session.token);
+      }
+    } catch (err) {
+      // Error already set by useSIWS hook
     }
   }
 

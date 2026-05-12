@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
     .join("");
 
   const supabase = getServiceClient();
-  const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
   const { error } = await supabase.from("siws_nonces").insert({
     public_key: publicKey,
