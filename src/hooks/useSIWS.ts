@@ -2,6 +2,8 @@ import { useState, useCallback } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '');
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const FLOWPAY_SECRET = import.meta.env.VITE_FLOWPAY_SECRET || '';
 const SIWS_VERIFY_URL = `${SUPABASE_URL}/functions/v1/siws-verify`;
 const SIWS_NONCE_URL = `${SUPABASE_URL}/functions/v1/siws-nonce`;
 
@@ -44,7 +46,11 @@ export function useSIWS() {
     try {
       const nonceRes = await fetch(SIWS_NONCE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'X-FlowPay-Secret': FLOWPAY_SECRET,
+        },
         body: JSON.stringify({ publicKey: publicKey.toBase58() }),
       });
 
@@ -61,6 +67,8 @@ export function useSIWS() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'X-FlowPay-Secret': FLOWPAY_SECRET,
         },
         body: JSON.stringify({
           publicKey: publicKey.toBase58(),
