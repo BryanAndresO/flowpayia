@@ -215,16 +215,6 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const jwtSecret = Deno.env.get("FLOWPAY_SECRET");
-    const authHeader = req.headers.get("Authorization") ?? "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-    if (!jwtSecret || !token || !(await verifySessionJWT(token, jwtSecret))) {
-      return new Response(JSON.stringify({ error: "No autorizado" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const { text } = await req.json();
 
     if (!text || typeof text !== "string") {
