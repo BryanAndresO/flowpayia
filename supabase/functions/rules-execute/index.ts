@@ -30,8 +30,13 @@ async function verifySessionJWT(token: string, secret: string): Promise<boolean>
     const sigBytes = Uint8Array.from(atob(sig.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
     const valid = await crypto.subtle.verify("HMAC", cryptoKey, sigBytes, new TextEncoder().encode(data));
     if (!valid) return false;
-    const { exp } = JSON.parse(atob(payload));
-    return !exp || exp > Math.floor(Date.now() / 1000);
+    try {
+      const payload_data = JSON.parse(atob(payload));
+      const exp = payload_data.exp;
+      return !exp || exp > Math.floor(Date.now() / 1000);
+    } catch {
+      return false;
+    }
   } catch {
     return false;
   }
